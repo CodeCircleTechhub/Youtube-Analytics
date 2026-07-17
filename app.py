@@ -38,6 +38,8 @@ COUNTRY_NAMES = {
     'RU': 'Russia', 'US': 'United States'
 }
 
+DAY_ORDER = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday']
+
 @st.cache_data
 def load_category_mappings():
     mappings = {}
@@ -319,7 +321,7 @@ elif page == "\U0001F4CA Data Overview":
             country_counts = data['country'].value_counts().reset_index()
             country_counts.columns = ['Country', 'Count']
             country_counts['Country Name'] = country_counts['Country'].map(COUNTRY_NAMES)
-            st.dataframe(country_counts, use_container_width=True)
+            st.dataframe(country_counts, width='stretch')
 
         with c2:
             st.markdown("### Categories Present")
@@ -331,7 +333,7 @@ elif page == "\U0001F4CA Data Overview":
                 color_discrete_sequence=px.colors.sequential.Plasma
             )
             fig.update_layout(height=400)
-            st.plotly_chart(fig, use_container_width=True)
+            st.plotly_chart(fig, width='stretch')
 
         st.markdown("### Data Types")
         dtypes = pd.DataFrame({
@@ -340,7 +342,7 @@ elif page == "\U0001F4CA Data Overview":
             'Non-Null Count': data.notna().sum().values,
             'Null Count': data.isna().sum().values
         })
-        st.dataframe(dtypes, use_container_width=True)
+        st.dataframe(dtypes, width='stretch')
 
     with tab2:
         st.markdown("### Missing Value Analysis")
@@ -361,7 +363,7 @@ elif page == "\U0001F4CA Data Overview":
                 color_continuous_scale='Reds'
             )
             fig_miss.update_layout(height=500)
-            st.plotly_chart(fig_miss, use_container_width=True)
+            st.plotly_chart(fig_miss, width='stretch')
 
             fig_miss2 = go.Figure()
             fig_miss2.add_trace(go.Bar(
@@ -378,7 +380,7 @@ elif page == "\U0001F4CA Data Overview":
                 xaxis_title='Percentage Missing (%)',
                 height=400
             )
-            st.plotly_chart(fig_miss2, use_container_width=True)
+            st.plotly_chart(fig_miss2, width='stretch')
         else:
             st.success("No missing values found in the dataset!")
 
@@ -395,17 +397,16 @@ elif page == "\U0001F4CA Data Overview":
                      'comment_ratio']
         available_num = [c for c in num_cols if c in data.columns]
         desc = data[available_num].describe().round(2)
-        st.dataframe(desc, use_container_width=True)
+        st.dataframe(desc, width='stretch')
 
         st.markdown("### Category Distribution")
         cat_dist = data['category_name'].value_counts().reset_index()
         cat_dist.columns = ['Category', 'Count']
         cat_dist['Percentage'] = (cat_dist['Count'] / cat_dist['Count'].sum() * 100).round(2)
-        st.dataframe(cat_dist, use_container_width=True)
+        st.dataframe(cat_dist, width='stretch')
 
         st.markdown("### Upload Day Distribution")
-        day_order = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday']
-        day_counts = data['upload_day'].value_counts().reindex(day_order).fillna(0).reset_index()
+        day_counts = data['upload_day'].value_counts().reindex(DAY_ORDER).fillna(0).reset_index()
         day_counts.columns = ['Day', 'Count']
         fig_day = px.bar(
             day_counts, x='Day', y='Count',
@@ -413,7 +414,7 @@ elif page == "\U0001F4CA Data Overview":
             color='Count', color_continuous_scale='Blues'
         )
         fig_day.update_layout(height=400)
-        st.plotly_chart(fig_day, use_container_width=True)
+        st.plotly_chart(fig_day, width='stretch')
 
     with tab4:
         st.markdown("### Sample Records")
@@ -421,7 +422,7 @@ elif page == "\U0001F4CA Data Overview":
                         'views', 'likes', 'comment_count', 'engagement_rate',
                         'country', 'upload_hour', 'upload_day', 'title_length', 'tag_count']
         available_disp = [c for c in display_cols if c in data.columns]
-        st.dataframe(data[available_disp].head(100), use_container_width=True)
+        st.dataframe(data[available_disp].head(100), width='stretch')
 
         csv = data[available_disp].head(1000).to_csv(index=False)
         b64 = base64.b64encode(csv.encode()).decode()
@@ -447,24 +448,24 @@ elif page == "\U0001F50D Exploratory Data Analysis":
             fig = plot_distribution(
                 data['views'], 'Views', 'Views', color='#FF6B6B', log_scale=True
             )
-            st.plotly_chart(fig, use_container_width=True)
+            st.plotly_chart(fig, width='stretch')
 
             fig = plot_distribution(
                 data['comment_count'], 'Comment Count', 'Comments', color='#4ECDC4', log_scale=True
             )
-            st.plotly_chart(fig, use_container_width=True)
+            st.plotly_chart(fig, width='stretch')
 
         with col_b:
             fig = plot_distribution(
                 data['likes'], 'Likes', 'Likes', color='#45B7D1', log_scale=True
             )
-            st.plotly_chart(fig, use_container_width=True)
+            st.plotly_chart(fig, width='stretch')
 
             fig = plot_distribution(
                 data['engagement_rate'].dropna(),
                 'Engagement Rate (%)', 'Engagement Rate', color='#96CEB4'
             )
-            st.plotly_chart(fig, use_container_width=True)
+            st.plotly_chart(fig, width='stretch')
 
         st.markdown("### Engagement Level Distribution")
         level_order = ['Very Low (<1%)', 'Low (1-3%)', 'Medium (3-6%)',
@@ -477,7 +478,7 @@ elif page == "\U0001F50D Exploratory Data Analysis":
             color=level_counts.values, color_continuous_scale='Viridis'
         )
         fig_level.update_layout(height=400)
-        st.plotly_chart(fig_level, use_container_width=True)
+        st.plotly_chart(fig_level, width='stretch')
 
     with tab2:
         st.markdown("### Video Characteristics Distribution")
@@ -487,19 +488,19 @@ elif page == "\U0001F50D Exploratory Data Analysis":
             fig = plot_distribution(
                 data['title_length'], 'Title Length (words)', 'Word Count', color='#FF6B6B'
             )
-            st.plotly_chart(fig, use_container_width=True)
+            st.plotly_chart(fig, width='stretch')
 
             fig = plot_distribution(
                 data['tag_count'], 'Number of Tags', 'Tags', color='#45B7D1'
             )
-            st.plotly_chart(fig, use_container_width=True)
+            st.plotly_chart(fig, width='stretch')
 
         with col_b:
             fig = plot_distribution(
                 data['description_length'].clip(upper=500),
                 'Description Length (words)', 'Word Count', color='#4ECDC4'
             )
-            st.plotly_chart(fig, use_container_width=True)
+            st.plotly_chart(fig, width='stretch')
 
             fig = px.histogram(
                 data, x='upload_hour', nbins=24,
@@ -507,7 +508,7 @@ elif page == "\U0001F50D Exploratory Data Analysis":
                 color_discrete_sequence=['#FF6B6B']
             )
             fig.update_layout(height=350)
-            st.plotly_chart(fig, use_container_width=True)
+            st.plotly_chart(fig, width='stretch')
 
     with tab3:
         st.markdown("### Temporal Engagement Patterns")
@@ -515,7 +516,7 @@ elif page == "\U0001F50D Exploratory Data Analysis":
         col_a, col_b = st.columns(2)
         with col_a:
             day_eng = data.groupby('upload_day')['engagement_rate'].mean().reindex(
-                day_order
+                DAY_ORDER
             ).reset_index()
             day_eng.columns = ['Day', 'Engagement Rate']
             fig = px.line(
@@ -524,7 +525,7 @@ elif page == "\U0001F50D Exploratory Data Analysis":
                 markers=True
             )
             fig.update_layout(height=350)
-            st.plotly_chart(fig, use_container_width=True)
+            st.plotly_chart(fig, width='stretch')
 
             hour_eng = data.groupby('upload_hour')['engagement_rate'].mean().reset_index()
             fig = px.line(
@@ -533,11 +534,11 @@ elif page == "\U0001F50D Exploratory Data Analysis":
                 markers=True
             )
             fig.update_layout(height=350)
-            st.plotly_chart(fig, use_container_width=True)
+            st.plotly_chart(fig, width='stretch')
 
         with col_b:
             day_views = data.groupby('upload_day')['views'].mean().reindex(
-                day_order
+                DAY_ORDER
             ).reset_index()
             day_views.columns = ['Day', 'Avg Views']
             fig = px.bar(
@@ -546,7 +547,7 @@ elif page == "\U0001F50D Exploratory Data Analysis":
                 color='Avg Views', color_continuous_scale='Blues'
             )
             fig.update_layout(height=350)
-            st.plotly_chart(fig, use_container_width=True)
+            st.plotly_chart(fig, width='stretch')
 
             fig = px.scatter(
                 data.sample(min(5000, len(data))),
@@ -556,7 +557,7 @@ elif page == "\U0001F50D Exploratory Data Analysis":
                 trendline='lowess'
             )
             fig.update_layout(height=350)
-            st.plotly_chart(fig, use_container_width=True)
+            st.plotly_chart(fig, width='stretch')
 
     with tab4:
         st.markdown("### Correlation Analysis")
@@ -567,7 +568,7 @@ elif page == "\U0001F50D Exploratory Data Analysis":
         available_corr = [c for c in corr_cols if c in data.columns]
 
         fig = plot_correlation_heatmap(data, available_corr)
-        st.plotly_chart(fig, use_container_width=True)
+        st.plotly_chart(fig, width='stretch')
 
         st.markdown("### Top Correlations with Engagement Rate")
         corr_data = data[available_corr].corr()['engagement_rate'].drop('engagement_rate')
@@ -579,7 +580,7 @@ elif page == "\U0001F50D Exploratory Data Analysis":
             text_auto='.3f'
         )
         fig_corr.update_layout(height=400)
-        st.plotly_chart(fig_corr, use_container_width=True)
+        st.plotly_chart(fig_corr, width='stretch')
 
         st.markdown("### Key Correlation Insights")
         high_corr = corr_sorted[abs(corr_sorted) > 0.1]
@@ -620,7 +621,7 @@ elif page == "\U0001F4C8 Feature Analysis":
                 text_auto='.2f'
             )
             fig.update_layout(height=350)
-            st.plotly_chart(fig, use_container_width=True)
+            st.plotly_chart(fig, width='stretch')
 
         with c2:
             st.markdown("#### Tag Count vs Engagement")
@@ -636,7 +637,7 @@ elif page == "\U0001F4C8 Feature Analysis":
                 text_auto='.2f'
             )
             fig.update_layout(height=350)
-            st.plotly_chart(fig, use_container_width=True)
+            st.plotly_chart(fig, width='stretch')
 
         c1, c2 = st.columns(2)
         with c1:
@@ -654,7 +655,7 @@ elif page == "\U0001F4C8 Feature Analysis":
                 text_auto='.2f'
             )
             fig.update_layout(height=350)
-            st.plotly_chart(fig, use_container_width=True)
+            st.plotly_chart(fig, width='stretch')
 
         with c2:
             st.markdown("#### Has Tags vs Engagement")
@@ -667,7 +668,7 @@ elif page == "\U0001F4C8 Feature Analysis":
                 text_auto='.2f'
             )
             fig.update_layout(height=350)
-            st.plotly_chart(fig, use_container_width=True)
+            st.plotly_chart(fig, width='stretch')
 
     with tab2:
         st.markdown("### Content & Timing Factor Impact")
@@ -691,13 +692,13 @@ elif page == "\U0001F4C8 Feature Analysis":
                 secondary_y=True
             )
             fig.update_layout(title='Engagement Rate & Views by Upload Hour', height=350)
-            st.plotly_chart(fig, use_container_width=True)
+            st.plotly_chart(fig, width='stretch')
 
         with c2:
             st.markdown("#### Day of Week vs Engagement")
             day_stats = data.groupby('upload_day').agg(
                 {'engagement_rate': 'mean', 'views': 'mean'}
-            ).reindex(day_order).reset_index()
+            ).reindex(DAY_ORDER).reset_index()
             fig = go.Figure()
             fig.add_trace(go.Bar(
                 x=day_stats['upload_day'], y=day_stats['views'],
@@ -714,7 +715,7 @@ elif page == "\U0001F4C8 Feature Analysis":
                 yaxis2=dict(title='Engagement Rate (%)', overlaying='y', side='right'),
                 height=350
             )
-            st.plotly_chart(fig, use_container_width=True)
+            st.plotly_chart(fig, width='stretch')
 
         c1, c2 = st.columns(2)
         with c1:
@@ -729,7 +730,7 @@ elif page == "\U0001F4C8 Feature Analysis":
                 text_auto='.2f'
             )
             fig.update_layout(height=400)
-            st.plotly_chart(fig, use_container_width=True)
+            st.plotly_chart(fig, width='stretch')
 
         with c2:
             st.markdown("#### Category vs Avg Views")
@@ -743,7 +744,7 @@ elif page == "\U0001F4C8 Feature Analysis":
                 text_auto='.0f'
             )
             fig.update_layout(height=400)
-            st.plotly_chart(fig, use_container_width=True)
+            st.plotly_chart(fig, width='stretch')
 
     with tab3:
         st.markdown("### Statistical Tests")
@@ -777,7 +778,7 @@ elif page == "\U0001F4C8 Feature Analysis":
                     'Significance': sig
                 })
         results_df = pd.DataFrame(results)
-        st.dataframe(results_df, use_container_width=True)
+        st.dataframe(results_df, width='stretch')
 
         st.markdown("### Key Statistical Findings")
         sig_results = results_df[results_df['Significance'] == 'Significant'].copy()
@@ -818,7 +819,7 @@ elif page == "\U0001F3AC Category Analysis":
             TotalViews=('views', 'sum')
         ).round(2).sort_values('Count', ascending=False).reset_index()
 
-        st.dataframe(cat_stats, use_container_width=True)
+        st.dataframe(cat_stats, width='stretch')
 
         c1, c2 = st.columns(2)
         with c1:
@@ -828,7 +829,7 @@ elif page == "\U0001F3AC Category Analysis":
                 color_discrete_sequence=px.colors.qualitative.Set3
             )
             fig.update_layout(height=400)
-            st.plotly_chart(fig, use_container_width=True)
+            st.plotly_chart(fig, width='stretch')
 
         with c2:
             fig = px.scatter(
@@ -840,7 +841,7 @@ elif page == "\U0001F3AC Category Analysis":
             )
             fig.update_traces(textposition='top center', textfont_size=9)
             fig.update_layout(height=400)
-            st.plotly_chart(fig, use_container_width=True)
+            st.plotly_chart(fig, width='stretch')
 
     with tab2:
         st.markdown("### Engagement Metrics by Category")
@@ -867,7 +868,7 @@ elif page == "\U0001F3AC Category Analysis":
             text_auto='.1f'
         )
         fig.update_layout(height=500)
-        st.plotly_chart(fig, use_container_width=True)
+        st.plotly_chart(fig, width='stretch')
 
         st.markdown("### Category Engagement Radar")
         top_cats = cat_stats.head(8)['category_name'].tolist()
@@ -894,7 +895,7 @@ elif page == "\U0001F3AC Category Analysis":
             title='Category Comparison (Normalized Metrics)',
             height=500
         )
-        st.plotly_chart(fig, use_container_width=True)
+        st.plotly_chart(fig, width='stretch')
 
     with tab3:
         st.markdown("### Deep Dive into Selected Category")
@@ -924,7 +925,7 @@ elif page == "\U0001F3AC Category Analysis":
                 color_discrete_sequence=['#FF6B6B']
             )
             fig.update_layout(height=350)
-            st.plotly_chart(fig, use_container_width=True)
+            st.plotly_chart(fig, width='stretch')
 
         with col_b:
             top_channels = cat_data.groupby('channel_title').agg(
@@ -939,7 +940,7 @@ elif page == "\U0001F3AC Category Analysis":
                 color='AvgEngagement', color_continuous_scale='Viridis'
             )
             fig.update_layout(height=350)
-            st.plotly_chart(fig, use_container_width=True)
+            st.plotly_chart(fig, width='stretch')
 
         st.markdown("#### Engagement Comparison Across All Categories")
         fig = px.box(
@@ -948,7 +949,7 @@ elif page == "\U0001F3AC Category Analysis":
             color='category_name', points=False
         )
         fig.update_layout(height=500, xaxis_tickangle=-45, showlegend=False)
-        st.plotly_chart(fig, use_container_width=True)
+        st.plotly_chart(fig, width='stretch')
 
 # ============================================================
 # PAGE: PREDICTIVE MODELING
@@ -1099,7 +1100,7 @@ elif page == "\U0001F52E Predictive Modeling":
                 st.success("Training complete!")
 
                 st.markdown("### Model Performance Summary")
-                st.dataframe(results_df, use_container_width=True)
+                st.dataframe(results_df, width='stretch')
 
                 st.markdown("### Actual vs Predicted")
 
@@ -1122,7 +1123,7 @@ elif page == "\U0001F52E Predictive Modeling":
                             )
                         )
                         fig.update_layout(height=350)
-                        st.plotly_chart(fig, use_container_width=True)
+                        st.plotly_chart(fig, width='stretch')
 
                 st.markdown("### Model Comparison Chart")
                 r2_values = [
@@ -1148,7 +1149,7 @@ elif page == "\U0001F52E Predictive Modeling":
                     title='Model Performance Comparison',
                     barmode='group', height=400
                 )
-                st.plotly_chart(fig, use_container_width=True)
+                st.plotly_chart(fig, width='stretch')
 
     with tab2:
         st.markdown("### Model Comparison & Selection")
@@ -1244,10 +1245,10 @@ elif page == "\U0001F52E Predictive Modeling":
                     barmode='group', height=400,
                     xaxis_title='Importance Score'
                 )
-                st.plotly_chart(fig, use_container_width=True)
+                st.plotly_chart(fig, width='stretch')
 
                 st.markdown("### Feature Importance Summary")
-                st.dataframe(imp_df, use_container_width=True)
+                st.dataframe(imp_df, width='stretch')
 
                 st.markdown("### Interpretation")
                 top_feat = imp_df.iloc[0]['Feature']
