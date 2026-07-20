@@ -63,7 +63,7 @@ def load_all_data():
         if os.path.exists(path):
             for enc in ('utf-8', 'latin1', 'ISO-8859-1', 'cp1252'):
                 try:
-                    df = pd.read_csv(path, encoding=enc, nrows=20000)
+                    df = pd.read_csv(path, encoding=enc, nrows=5000)
                     df['country'] = cc
                     dfs.append(df)
                     break
@@ -132,8 +132,9 @@ with st.sidebar:
     selected_countries = st.multiselect(
         "Countries",
         options=COUNTRY_CODES,
-        default=COUNTRY_CODES[:3],
-        format_func=lambda x: f"{x} - {COUNTRY_NAMES.get(x, x)}"
+        default=['US', 'GB'],
+        format_func=lambda x: f"{x} - {COUNTRY_NAMES.get(x, x)}",
+        max_selections=5
     )
 
 col1, col2 = st.sidebar.columns(2)
@@ -160,10 +161,14 @@ def get_filtered_data(countries, min_v, max_v):
     data = data[(data['views'] >= min_v) & (data['views'] <= max_v)]
     return data, cat_map
 
-data, category_map = get_filtered_data(
-    selected_countries if selected_countries else COUNTRY_CODES[:3],
-    min_views, max_views
-)
+try:
+    data, category_map = get_filtered_data(
+        selected_countries if selected_countries else COUNTRY_CODES[:2],
+        min_views, max_views
+    )
+except Exception as e:
+    st.error(f"Failed to load data: {e}")
+    st.stop()
 
 def eng_rate_label(rate):
     if pd.isna(rate):
